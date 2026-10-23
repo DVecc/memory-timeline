@@ -5,3 +5,11 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 *.log
+
+
+# Local journal data and browser test output
+data/
+*.sqlite
+*.sqlite-*
+playwright-report/
+test-results/

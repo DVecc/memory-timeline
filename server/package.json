@@ -1,15 +1,16 @@
 {
   "name": "memory-timeline-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Express API for memory timeline (learning MERN)",
+  "description": "Local-first memory journal with Express, SQLite, and a browser timeline",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=24.0.0 <25"
   },
   "dependencies": {
     "express": "^4.21.2"
