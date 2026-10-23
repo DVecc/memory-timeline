@@ -1,11 +1,9 @@
 # Memory Timeline
 
-A local-first journal for collecting moments, built with JavaScript, Express and SQLite.
-Create dated entries, organize them into chapters, and find them again on a responsive timeline.
+A local-first photo timeline built with JavaScript, Express and SQLite.
+Upload photos, give them a date and optional caption, and browse the moments behind them.
 
-![Memory Timeline desktop demo with fictional entries](docs/demo-desktop.png)
-
-[Mobile preview](docs/demo-mobile.png)
+The interface puts photographs first, with dated photo groups and a larger image viewer.
 
 ## Run locally
 
@@ -17,11 +15,11 @@ npm ci
 npm start
 ```
 
-Open http://127.0.0.1:4000 . Add a fictional memory to try the editor.
+Open http://127.0.0.1:4000 . Choose **Add photos** to try the editor with your own images.
 Run `npm test` from `server/` for the API regression suite.
 Windows PowerShell accepts the same commands. Stop the server with Ctrl+C.
 
-Entries persist in `data/memories.sqlite`, which is ignored by Git. There is no login;
+Photos, thumbnails and captions persist together in `data/memories.sqlite`, which is ignored by Git. There is no login;
 local writable mode is intended for a trusted single user on the machine running it.
 Keep a backup of this file with the app stopped if storing anything important.
 
@@ -45,6 +43,15 @@ npm start
 The demo seeds fictional records and disables all writes. It uses memory-only storage,
 ignoring any personal database path. Restarting restores the sample collection.
 Unset DEMO_MODE (PowerShell: `Remove-Item Env:DEMO_MODE`) to return to writable local mode.
+
+## Photo uploads
+
+- Up to eight still JPG, PNG or WebP photos per moment, totaling 10 MB per upload.
+- Dated photo groups, optional caption/notes, upload previews, photo removal and a larger viewer with arrow-key navigation.
+- Photos are auto-oriented, resized to at most 2400 pixels on either side and stored as optimized WebP copies with smaller thumbnails. Embedded EXIF/GPS metadata is removed. Original files on your device are unchanged; this is not an original-resolution photo archive.
+- Existing text entries survive the version-two SQLite migration and can have photos added through Edit moment.
+- The timeline shows ten moments per page. Newer/Older controls appear only when there is more than one page.
+- HEIC, animated images, automatic date extraction, cloud backup and multi-user hosting are not implemented.
 
 ## Implemented
 
@@ -86,5 +93,5 @@ scaffold. SQLite replaces the earlier planned MongoDB setup; this version is not
 
 An AI-assisted portfolio learning implementation. Review and understand it, add your own
 features, and describe your contribution accurately. This is not yet a multi-user hosted
-journal: no authentication, photo uploads, sharing, timeline zoom or production operations.
+journal: no authentication, sharing, timeline zoom or production operations.
 The public demo is read-only by design. No performance or adoption claims are made.

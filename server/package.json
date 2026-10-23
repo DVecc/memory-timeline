@@ -2,7 +2,7 @@
   "name": "memory-timeline-server",
   "version": "0.2.0",
   "private": true,
-  "description": "Local-first memory journal with Express, SQLite, and a browser timeline",
+  "description": "Local-first photo timeline with Express, SQLite, image uploads and a browser gallery",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -13,6 +13,8 @@
     "node": ">=24.0.0 <25"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "multer": "2.4.0",
+    "sharp": "0.35.5"
   }
 }
