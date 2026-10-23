@@ -1,33 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Memory Timeline · A place for the little things</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<title>Memory Timeline · Your life in photos</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
 <body>
-<header class="topbar"><a class="brand" href="/">✧ <span>Memory Timeline</span></a><span class="mode" id="mode">Personal journal</span></header>
+<header class="topbar"><a class="brand" href="/">✧ <span>Memory Timeline</span></a><span class="mode" id="mode">Your photo collection</span></header>
 <main>
-  <section class="intro"><p class="eyebrow">A COLLECTION OF MOMENTS</p><h1>Life, in little<br><em>chapters.</em></h1>
-    <p class="subtitle">Keep the things you want to come back to.<br>A first attempt. A good afternoon. A small beginning.</p>
+  <section class="intro"><p class="eyebrow">A LIFE IN PHOTOGRAPHS</p><h1>Your photos.<br><em>Your story.</em></h1>
+    <p class="subtitle">A place for the photos you never want to lose in your camera roll.<br>Give them a date, a little context, and a place in your story.</p>
   </section>
   <section class="workspace" aria-label="Your memories">
     <div class="collection">
-      <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>The timeline <span id="count" class="count">0</span></h2></div><button id="new-memory" class="primary">+ Add a memory</button></div>
-      <form id="search-form" class="filters" role="search"><label class="search"><span class="sr-only">Search memories</span><input id="search" type="search" placeholder="Find a moment…" maxlength="100"></label>
+      <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>The timeline <span id="count" class="count">0</span></h2></div><button id="new-memory" class="primary">+ Add photos</button></div>
+      <form id="search-form" class="filters" role="search"><label class="search"><span class="sr-only">Search memories</span><input id="search" type="search" placeholder="Find a photo or moment…" maxlength="100"></label>
       <label><span class="sr-only">Filter category</span><select id="category-filter"><option value="">All chapters</option><option>Life</option><option>Creative</option><option>Travel</option><option>Milestone</option></select></label><button type="submit">Search</button></form>
+      <p class="collection-hint">Photos first. The little details, only if you want them.</p>
       <p id="notice" class="notice" role="status" aria-live="polite"></p>
       <div id="timeline" class="timeline" aria-busy="true"></div>
-      <nav class="pagination" aria-label="Memory pages"><button id="previous" disabled>← Previous</button><span id="page-info"></span><button id="next" disabled>Next →</button></nav>
+      <nav class="pagination" aria-label="Timeline pages" hidden><button id="previous" disabled>← Newer moments</button><span id="page-info"></span><button id="next" disabled>Older moments →</button></nav>
     </div>
-    <aside class="note"><span class="spark" aria-hidden="true">✳</span><p class="eyebrow">WORTH KEEPING</p><h2>It doesn’t have<br>to be a milestone.</h2><p>Some of the best memories are the ordinary ones you almost forgot to notice.</p><div class="note-rule"></div><p class="small" id="storage-note">Your entries stay in the database on the computer running this app.</p></aside>
+    <aside class="note"><span class="spark" aria-hidden="true">✳</span><p class="eyebrow">WORTH KEEPING</p><h2>More than a<br>camera roll.</h2><p>The big trips. The everyday faces. That one afternoon. Keep the photos, and the stories behind them, together.</p><div class="note-rule"></div><p class="small" id="storage-note">Your photos and captions stay on this computer. Nothing is published.</p></aside>
   </section>
-  <footer>Made for remembering. <span>One moment at a time.</span></footer>
+  <footer>A home for your photographs. <span>One moment at a time.</span></footer>
 </main>
 <dialog id="editor" aria-labelledby="editor-heading"><form id="memory-form">
-  <div class="dialog-heading"><h2 id="editor-heading">A new memory</h2><button id="close-editor" type="button" aria-label="Close editor">✕</button></div>
-  <label>Give it a title<input id="memory-title" name="title" maxlength="100" required placeholder="What do you want to remember?"></label>
+  <div class="dialog-heading"><h2 id="editor-heading">Add a photo moment</h2><button id="close-editor" type="button" aria-label="Close editor">✕</button></div>
+  <div id="photo-drop" class="photo-drop">
+    <label for="memory-photos" class="photo-label">Start with your photos</label>
+    <p>Choose photos or drop them here.</p>
+    <input id="memory-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose photos">
+    <p class="upload-hint">Up to 8 JPG, PNG or WebP photos · 10 MB total</p><p class="upload-hint">Saved as optimized copies. Your original files stay unchanged.</p>
+  </div>
+  <div id="photo-previews" class="photo-previews" aria-label="Photos in this moment"></div>
+  <label>Caption <span class="optional">optional</span><input id="memory-title" name="title" maxlength="100" placeholder="A few words about this moment…"></label>
   <div class="form-row"><label>When was it?<input id="memory-date" name="happenedOn" type="date" min="1900-01-01" max="2199-12-31" required></label>
   <label>Chapter<select id="memory-category" name="category"><option>Life</option><option>Creative</option><option>Travel</option><option>Milestone</option></select></label></div>
-  <label>A few words<textarea id="memory-notes" name="notes" maxlength="2000" rows="5" placeholder="The details, big or small. You can leave this blank."></textarea></label>
-  <p id="form-error" class="error" role="alert"></p><div class="dialog-actions"><button id="cancel-editor" type="button">Cancel</button><button id="save-memory" class="primary" type="submit">Save memory</button></div>
+  <label>The story behind it <span class="optional">optional</span><textarea id="memory-notes" name="notes" maxlength="2000" rows="3" placeholder="The details, big or small. You can leave this blank."></textarea></label>
+  <p id="form-error" class="error" role="alert"></p><div class="dialog-actions"><button id="cancel-editor" type="button">Cancel</button><button id="save-memory" class="primary" type="submit">Save moment</button></div>
 </form></dialog>
-<dialog id="delete-dialog" aria-labelledby="delete-heading"><h2 id="delete-heading">Delete this memory?</h2><p>This removes it from your timeline permanently.</p><p id="delete-error" class="error" role="alert"></p><div class="dialog-actions"><button id="cancel-delete">Keep it</button><button id="confirm-delete" class="danger">Delete memory</button></div></dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-heading"><h2 id="delete-heading">Delete this moment?</h2><p>This permanently removes the moment and its saved photos from your timeline. Your original files are unchanged.</p><p id="delete-error" class="error" role="alert"></p><div class="dialog-actions"><button id="cancel-delete">Keep it</button><button id="confirm-delete" class="danger">Delete moment</button></div></dialog>
+<dialog id="photo-viewer" class="photo-viewer" aria-labelledby="viewer-caption">
+  <div class="viewer-toolbar"><span id="viewer-position"></span><button id="close-viewer" type="button" aria-label="Close photo viewer">✕</button></div>
+  <img id="viewer-image" alt="">
+  <div class="viewer-bottom"><button id="viewer-previous" type="button" aria-label="Previous photo">←</button><div><h2 id="viewer-caption"></h2><p id="viewer-date"></p></div><button id="viewer-next" type="button" aria-label="Next photo">→</button></div>
+</dialog>
 </body></html>

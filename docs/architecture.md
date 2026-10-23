@@ -50,7 +50,7 @@ Offset pagination is intentionally simple; insertion between pages can shift rec
 ## Operating modes
 
 - Local writable mode binds to loopback by default. It has no user accounts. Local
-  requests reject unexpected Host values, foreign Origin writes and non-JSON mutations.
+  requests reject unexpected Host values, foreign Origin writes and mutations that are neither JSON nor the supported multipart photo form.
 - Public demo mode ALWAYS uses a fresh in-memory synthetic dataset and rejects writes.
   It does not open a supplied personal database. This prevents a demo deployment from
   accidentally displaying someone's local journal.
@@ -66,5 +66,13 @@ on restart by design; writable local data persists in `data/memories.sqlite`.
 Node's synchronous SQLite API keeps transactions and control flow easy to inspect but
 can block the event loop during expensive queries. The small journal workload is the
 intended scope. No performance or load capacity claims have been measured.
-There are no photo uploads, horizontal zoom, sharing, auth or full-text index yet.
+Photo uploads are supported; horizontal zoom, sharing, auth and a full-text index are not implemented.
 No secrets or real memories are included in the repository.
+
+## Photo storage and migration
+
+Schema version two adds a `photos` table linked to moments by a cascading foreign key. Optimized images and thumbnails are BLOBs in the same SQLite database, so a database backup includes both captions and images. Existing version-one records are preserved.
+
+Multipart forms contain one `memory` JSON field and up to eight `photos` files. The upload budget is 10 MB total. Sharp decodes each file, checks supported still-image formats and a 60-megapixel bound, auto-orients it, resizes to fit 2400 x 2400, strips metadata and emits WebP plus a thumbnail. Processing is sequential. Images are served from same-origin API routes with no-store caching and nosniff headers. Local blob URLs are allowed only for browser previews.
+
+Moment updates use the existing version check. Photo changes are committed in the same transaction, and retained IDs must belong to the edited moment. Deleting a moment cascades to its image bytes. A stale edit cannot remove or add photos. The read-only demo still opens only its synthetic in-memory database and rejects upload requests before multipart parsing.

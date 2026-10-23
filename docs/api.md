@@ -1,7 +1,7 @@
 # API
 
-All bodies and responses use JSON except successful DELETE (204, empty body).
-Writable requests require application/json. Errors have `{error: "message"}`.
+Bodies and responses use JSON except photo multipart forms, image responses and successful DELETE (204, empty body).
+Writable requests require application/json or the supported multipart form for POST/PUT moments. Errors have `{error: "message"}`.
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -27,3 +27,11 @@ Search is at most 100 characters; limit is 1–100; offset is a nonnegative safe
 Status codes: 400 invalid request; 403 public-demo mutation/unexpected host/origin;
 404 unknown resource; 409 version conflict; 413 body over 16 KB; 415 wrong write content
 type; 500 unexpected server failure. Database errors are not sent verbatim to clients.
+
+## Photo forms and responses
+
+POST `/api/memories` and PUT `/api/memories/:id` also accept multipart/form-data. Supply one field named `memory`, containing the JSON record, and up to eight files named `photos`. All new files together must be 10 MB or less. Still JPEG, PNG and WebP files up to 60 megapixels are accepted after decoding; filenames and claimed MIME types are not trusted.
+
+A PUT may include `keepPhotoIds`, an array of unique existing photo IDs to retain. Omit it to retain all existing photos. New photos are appended. IDs belonging to another moment are rejected, and retained plus new photos must not exceed eight. Versions still protect concurrent edits. Legacy JSON creates/updates remain supported.
+
+Each returned moment includes `photos`, an array of `{id,width,height,url,thumbnailUrl}` metadata. GET `/api/photos/:photoId` returns the optimized WebP; GET `/api/photos/:photoId/thumbnail` returns its thumbnail. Unknown/deleted IDs return 404. Image bytes survive restart and are removed with the parent moment. Invalid formats return 400 and exceeded upload/count limits return 413. Demo uploads return 403.

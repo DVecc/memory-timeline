@@ -1,45 +1,35 @@
 # Verification record
 
-Verified locally with Node.js 24.19.0 and an isolated Chromium browser.
+Photo timeline update verified on Windows with Node.js 24.19.0 on October 22, 2026.
 
-## Automated API suite: 7 passing tests
+## Automated API suite
 
-- CRUD with version increments and deletion.
-- Competing edits: one succeeds, one receives 409; stale deletion is rejected.
-- Invalid dates, field types, length limits, JSON, request size, IDs and pagination.
-- Database-backed search, category filtering, order and paging.
-- Persistence after closing/reopening a SQLite database.
-- Read-only demo cannot mutate records or expose a supplied private database.
-- Foreign-origin writes, unexpected hosts and non-JSON mutations are rejected.
+All 12 tests pass. Run `cd server` then `npm test`.
 
-Run: `cd server` then `npm test`.
+The original checks cover CRUD/version increments, competing edits, stale deletion, validation, query filtering/pagination, database persistence, read-only demo isolation, and local host/origin/content-type rules.
 
-## Browser smoke check: passing
+Photo checks additionally cover:
 
-The optional script starts two isolated in-memory servers, never the personal database.
-It checks fictional demo cards and read-only controls, captures desktop and mobile images,
-checks mobile horizontal overflow, and exercises create, literal HTML display, reload,
-edit, empty search results and confirmed deletion. No uncaught browser errors were observed.
+- Multipart uploads with multiple photos and links in timeline responses.
+- EXIF orientation handling, metadata removal, decoded WebP output and thumbnails.
+- Retaining/removing photos during edits; stale edits cannot mutate image data.
+- Cascading image deletion when a moment is removed.
+- Invalid image data, oversized/multiple uploads, foreign origins, duplicate IDs and cross-moment photo IDs.
+- Image bytes surviving database reopen; demo routes cannot expose a supplied personal photo database.
+- Migrating version-one entries without losing their text.
 
-To reproduce with your own browser installation:
+The dependency audit reports zero vulnerabilities at verification time.
 
-```bash
-cd server
-npm install --no-save playwright
-npx playwright install chromium
-cd ..
-node scripts/browser-smoke.cjs
-```
+## Browser checks for the photo update
 
-An existing Chromium executable can be selected with CHROMIUM_EXECUTABLE. The implementation
-environment used a separately supplied Chromium binary because the standard browser download
-was unavailable. Playwright is an optional smoke-test dependency, not needed to run the app.
+The real in-app browser was connected to a separate in-memory app on loopback. Its images were explicitly labeled synthetic upload fixtures; the personal database was not used for these checks.
 
-Desktop: [demo-desktop.png](demo-desktop.png). Mobile: [demo-mobile.png](demo-mobile.png).
-All captured entries are synthetic.
+Verified: select two local files through the actual file chooser, loaded upload previews, save, gallery image loading, open the large viewer, next-photo navigation, edit an existing moment, remove one photo, save and reload. The retained image still loaded and no horizontal page overflow was observed at the browser's existing desktop viewport. The delete confirmation was inspected; permanent image deletion is covered by the API suite.
+
+The personal SQLite database was backed up under ignored `data/backups/` before migration. Its three pre-existing entries remained available after migration. The app is running in writable loopback-only mode on port 4000.
+
+The optional `scripts/browser-smoke.cjs` was updated for the new photo controls. Its earlier pre-photo desktop/mobile checks passed in the initial implementation; the revised script itself was not rerun in this session. Current photo workflows were exercised through the in-app browser instead. The original `demo-desktop.png` and `demo-mobile.png` are historical pre-photo screenshots.
 
 ## Limits
 
-The Docker image and Windows emulator were not built here. No public website was deployed.
-GitHub Actions has been configured but local results do not imply a remote CI run succeeded.
-This is not a load test, accessibility audit, security audit or complete compatibility matrix.
+No public deployment or remote CI run was performed for this uncommitted photo update. HEIC and animated images are not accepted. Browser mobile breakpoints, large personal libraries and load capacity have not been verified in this update. Stored images are resized WebP copies, not lossless original-resolution backups. The Docker image has not been rebuilt. This is not a complete accessibility or security audit.
