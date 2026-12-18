@@ -1,48 +1,43 @@
 # Memory Timeline
 
-A local-first photo timeline built with JavaScript, Express and SQLite.
-Upload photos, give them a date and optional caption, and browse the moments behind them.
+A local-first photo journal built with **Node.js 24, Express, SQLite and Sharp**. Add photos to dated moments, then browse, search and filter a timeline without sending your library to a server you don't control.
 
-The interface puts photographs first, with dated photo groups and a larger image viewer.
+![Memory Timeline showing a photo gallery with synthetic landscape illustrations and timeline filters](docs/photo-timeline-preview.webp)
 
-## Run locally
+*Screenshot of the running app with fictional entries and synthetic images. No personal data is included.*
 
-Install Node.js **24.x** (includes the SQLite API used here), then:
+[Run the sample demo](#run-the-sample-demo) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Verification](docs/verification.md)
 
-```bash
+## What this project demonstrates
+
+| Area | Implementation |
+| --- | --- |
+| API and SQL | Express REST endpoints for creating, editing, searching and paginating moments. SQLite persists moments and images using bound SQL parameters. |
+| Image pipeline | Multipart uploads are validated, auto-oriented and converted to WebP. The server generates thumbnails and removes embedded metadata, including GPS tags. |
+| Data integrity | Photo changes and moment edits commit together. Stale edits return HTTP 409, and a schema migration preserves older text entries. |
+| Testing and demo | Isolated API regression tests cover the photo pipeline and persistence. Read-only demo mode uses an independent, in-memory dataset and cannot open a personal photo database. |
+
+## Run the sample demo
+
+Requires **Node.js 24.x**. Install dependencies:
+
+```sh
 cd server
 npm ci
-npm start
 ```
 
-Open http://127.0.0.1:4000 . Choose **Add photos** to try the editor with your own images.
-Run `npm test` from `server/` for the API regression suite.
-Windows PowerShell accepts the same commands. Stop the server with Ctrl+C.
+Start with fictional sample entries:
 
-Photos, thumbnails and captions persist together in `data/memories.sqlite`, which is ignored by Git. There is no login;
-local writable mode is intended for a trusted single user on the machine running it.
-Keep a backup of this file with the app stopped if storing anything important.
+- **macOS/Linux:** `DEMO_MODE=1 npm start`
+- **Windows PowerShell:** `$env:DEMO_MODE = '1'; npm start`
 
-## Try the fictional demo
+Open <http://127.0.0.1:4000>. Browse the seeded moments or try **Search**. Demo mode does not save changes. The screenshot above uses a separate photo fixture; the built-in demo seeds sample text entries.
 
-macOS/Linux:
+## Try adding photos locally
 
-```bash
-cd server
-DEMO_MODE=1 npm start
-```
+Stop the demo with Ctrl+C. In PowerShell, clear demo mode first with `Remove-Item Env:DEMO_MODE`. Then run `npm start` from `server/` and choose **Add photos**. This mode listens on loopback by default and is intended for one trusted local user.
 
-PowerShell:
-
-```powershell
-cd server
-$env:DEMO_MODE = "1"
-npm start
-```
-
-The demo seeds fictional records and disables all writes. It uses memory-only storage,
-ignoring any personal database path. Restarting restores the sample collection.
-Unset DEMO_MODE (PowerShell: `Remove-Item Env:DEMO_MODE`) to return to writable local mode.
+The app stores captions, resized photo copies and thumbnails in `data/memories.sqlite`, which is ignored by Git. Stop the app before backing up the file.
 
 ## Photo uploads
 
@@ -53,45 +48,15 @@ Unset DEMO_MODE (PowerShell: `Remove-Item Env:DEMO_MODE`) to return to writable 
 - The timeline shows ten moments per page. Newer/Older controls appear only when there is more than one page.
 - HEIC, animated images, automatic date extraction, cloud backup and multi-user hosting are not implemented.
 
-## Implemented
+## Code and tests
 
-- Responsive browser timeline, native accessible dialogs and empty/error states.
-- Create, read, update and delete dated entries, with title, notes and category.
-- Search, category filters, stable date ordering and paginated results.
-- SQLite persistence, parameterized queries, constraints and a date index.
-- Version-checked updates/deletes that reject stale clients with HTTP 409.
-- Server validation, body limits, local-host/origin checks and security headers.
-- Isolated API tests and a GitHub Actions test workflow.
-- Read-only public-demo mode with synthetic data.
+- [`server/app.js`](server/app.js): REST routes, validation and local/demo access rules.
+- [`server/photos.js`](server/photos.js): multipart parsing, image normalization and thumbnails.
+- [`server/store.js`](server/store.js): SQLite schema, migrations, queries and transactions.
+- [`public/app.js`](public/app.js): timeline, filters, photo viewer and editing flow.
 
-## Deploy the read-only demo
+Run `npm test` from `server/`. See the [verification notes](docs/verification.md) for test coverage and limits. For tradeoffs and the request flow, see [Architecture](docs/architecture.md) and the [API contract](docs/api.md).
 
-A Dockerfile is included; it has not been built in the implementation environment.
+## Scope
 
-```bash
-docker build -t memory-timeline .
-docker run --rm -p 4000:4000 memory-timeline
-```
-
-The image defaults to DEMO_MODE=1 and HOST=0.0.0.0. It does not need a database volume.
-A Node host can instead run `npm ci` in server and use `node server/index.js` at the
-repository root with Node 24, DEMO_MODE=1, HOST=0.0.0.0 and the host-provided PORT.
-No public deployment has been created. Add its URL only after testing that deployment.
-
-## Read the code
-
-- [Architecture and tradeoffs](docs/architecture.md)
-- [API contract](docs/api.md)
-- [Learning exercises and interview prompts](docs/learning-guide.md)
-- [Verification record](docs/verification.md)
-
-server/index.js starts the process; app.js owns routes/validation; store.js owns SQL;
-public/app.js owns the browser workflow. This extends the original Express health-endpoint
-scaffold. SQLite replaces the earlier planned MongoDB setup; this version is not MERN.
-
-## Scope and authorship
-
-An AI-assisted portfolio learning implementation. Review and understand it, add your own
-features, and describe your contribution accurately. This is not yet a multi-user hosted
-journal: no authentication, sharing, timeline zoom or production operations.
-The public demo is read-only by design. No performance or adoption claims are made.
+An AI-assisted learning project, not a production photo backup service. It does not provide accounts, sharing, cloud sync or original-resolution archival storage. A [Dockerfile](Dockerfile) is included for running the read-only demo; there is no hosted demo linked here.
