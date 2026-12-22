@@ -2,6 +2,8 @@
 
 A local-first photo journal built with **Node.js 24, Express, SQLite and Sharp**. The Express REST API supports search and pagination, saves edits and photos in one SQLite transaction, and rejects stale updates.
 
+**[Live demo](https://dvecc-memory-timeline.onrender.com)** · Browse and search fictional entries in read-only mode. The first visit after inactivity may take about a minute. Run locally to upload or edit photos.
+
 ![Memory Timeline showing a photo gallery with synthetic landscape illustrations and timeline filters](docs/photo-timeline-preview.webp)
 
 *Screenshot of the running app with fictional entries and synthetic images. No personal data is included.*
@@ -59,4 +61,4 @@ Run `npm test` from `server/`. See the [verification notes](docs/verification.md
 
 ## Scope
 
-An AI-assisted learning project, not a production photo backup service. It does not provide accounts, sharing, cloud sync or original-resolution archival storage. Run the read-only demo locally with Node.js or [Docker](Dockerfile). There is currently no public instance.
+An AI-assisted learning project, not a production photo backup service. It does not provide accounts, sharing, cloud sync or original-resolution archival storage. Run the read-only demo locally with Node.js or [Docker](Dockerfile).
