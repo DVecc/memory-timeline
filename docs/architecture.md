@@ -51,10 +51,10 @@ Offset pagination is intentionally simple; insertion between pages can shift rec
 
 - Local writable mode binds to loopback by default. It has no user accounts. Local
   requests reject unexpected Host values, foreign Origin writes and mutations that are neither JSON nor the supported multipart photo form.
-- Public demo mode ALWAYS uses a fresh in-memory synthetic dataset and rejects writes.
+- The shared gallery rejects edits. With DEMO_MODE=1 and RENDER_EXTERNAL_URL set, Try editing starts a separate in-memory SQLite copy using a secure browser cookie. Up to 20 sessions can coexist, with 60 write attempts per session and one upload at a time.
   It does not open a supplied personal database. This prevents a demo deployment from
   accidentally displaying someone's local journal.
-- The startup entrypoint rejects public bindings unless read-only demo mode is enabled.
+- The startup entrypoint rejects public bindings unless demo mode is enabled.
 
 This is not a multi-user hosted journal. Before accepting private user data online,
 implement authentication, per-user authorization, secure sessions, appropriate rate limits,

@@ -32,4 +32,4 @@ The optional `scripts/browser-smoke.cjs` was updated for the new photo controls.
 
 ## Limits
 
-No public deployment or remote CI run was performed for this uncommitted photo update. HEIC and animated images are not accepted. Browser mobile breakpoints, large personal libraries and load capacity have not been verified in this update. Stored images are resized WebP copies, not lossless original-resolution backups. The Docker image has not been rebuilt. This is not a complete accessibility or security audit.
+The hosted session update passed 14 local tests, including image isolation, reset and expiry. A local two-browser-context check covered uploads. Live checks covered editing and reset. HEIC and animated images are not accepted. Browser mobile breakpoints, large personal libraries and load capacity have not been verified in this update. Stored images are resized WebP copies, not lossless original-resolution backups. The Docker image has not been rebuilt. This is not a complete accessibility or security audit.

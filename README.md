@@ -2,7 +2,9 @@
 
 A local-first photo journal built with **Node.js 24, Express, SQLite and Sharp**. The Express REST API supports search and pagination, saves edits and photos in one SQLite transaction, and rejects stale updates.
 
-**[Live demo](https://dvecc-memory-timeline.onrender.com)** · Browse and search fictional entries in read-only mode. The first visit after inactivity may take about a minute. Run locally to upload or edit photos.
+**[Live demo](https://dvecc-memory-timeline.onrender.com)** · Select **Try editing** to upload sample photos, edit or delete moments, and reset your copy. The first visit after inactivity may take about a minute.
+
+Uploads go to the server. Use non-sensitive samples only. Tabs in the same browser share a temporary copy. Changes disappear after 15 minutes, on reset, or on server restart. Each session allows 25 moments and 5 MiB of stored data including thumbnails. Upload up to 8 photos at once (16 MP each, 10 MB total).
 
 ![Memory Timeline showing a photo gallery with synthetic landscape illustrations and timeline filters](docs/photo-timeline-preview.webp)
 
@@ -17,7 +19,7 @@ A local-first photo journal built with **Node.js 24, Express, SQLite and Sharp**
 | API and SQL | Express REST endpoints for creating, editing, searching and paginating moments. SQLite persists moments and images using bound SQL parameters. |
 | Image pipeline | Multipart uploads are validated, auto-oriented and converted to WebP. The server generates thumbnails and removes embedded metadata, including GPS tags. |
 | Data integrity | Photo changes and moment edits commit together. Stale edits return HTTP 409, and a schema migration preserves older text entries. |
-| Testing and demo | Isolated API regression tests cover the photo pipeline and persistence. Read-only demo mode uses an independent, in-memory dataset and cannot open a personal photo database. |
+| Testing and demo | Isolated API regression tests cover the photo pipeline and persistence. The hosted demo isolates each editing session in its own in-memory SQLite database. |
 
 ## Run the sample demo
 
