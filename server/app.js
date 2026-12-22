@@ -16,7 +16,7 @@ function validate(body) {
   if (typeof body.notes !== 'string' || body.notes.length > 2000) return 'Notes must be text, at most 2,000 characters.';
   return null;
 }
-function createApp({database = ':memory:', demoMode = false} = {}) {
+function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = {}) {
   const app = express();
   // Public demo never opens the supplied database: only synthetic in-memory records.
   const store = openStore(demoMode ? ':memory:' : database);
@@ -25,7 +25,7 @@ function createApp({database = ':memory:', demoMode = false} = {}) {
       {title:'The first working prototype',happenedOn:'2026-09-12',category:'Creative',notes:'A tiny idea became something I could use. Synthetic demo entry.'},
       {title:'A weekend by the water',happenedOn:'2026-08-03',category:'Travel',notes:'A slow afternoon, a notebook, and a new perspective. Synthetic demo entry.'},
       {title:'Learning something difficult',happenedOn:'2026-06-18',category:'Milestone',notes:'Small steps added up. Synthetic demo entry.'},
-    ]) store.create(memory);
+    ]) store.create(memory, demoPhotos.shift() || []);
   }
   app.disable('x-powered-by');
   app.use((req,res,next) => {
