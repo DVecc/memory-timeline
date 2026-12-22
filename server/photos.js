@@ -31,12 +31,12 @@ function parsePhotos(req, res, next) {
   });
 }
 
-async function preparePhotos(files = []) {
+async function preparePhotos(files = [], session = false) {
   const photos = [];
   for (const file of files) {
     let converted;
     try {
-      const image = sharp(file.buffer, {limitInputPixels: 60000000, animated: false});
+      const image = sharp(file.buffer, {limitInputPixels: session ? 16000000 : 60000000, animated: false});
       const metadata = await image.metadata();
       if (!['jpeg', 'png', 'webp'].includes(metadata.format) || (metadata.pages || 1) > 1) {
         throw new Error('Unsupported image');
@@ -45,6 +45,7 @@ async function preparePhotos(files = []) {
       converted = await image.rotate().resize({width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true})
         .webp({quality: 86}).toBuffer({resolveWithObject: true});
     } catch {
+      if(session) throw badRequest('Use a still JPG, PNG or WebP up to 16 megapixels.');
       throw badRequest('One of these files is not a supported photo. Choose a still JPG, PNG or WebP image up to 60 megapixels.');
     }
     const thumbnail = await sharp(converted.data).resize({width: 720, height: 720, fit: 'inside', withoutEnlargement: true})
@@ -55,3 +56,4 @@ async function preparePhotos(files = []) {
 }
 
 module.exports = {parsePhotos, preparePhotos, maxPhotos, maxUploadBytes, badRequest};
+

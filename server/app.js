@@ -16,16 +16,22 @@ function validate(body) {
   if (typeof body.notes !== 'string' || body.notes.length > 2000) return 'Notes must be text, at most 2,000 characters.';
   return null;
 }
-function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = {}) {
+function createApp({database = ':memory:', demoMode = false, demoPhotos = [], sandboxOrigin, session = false, ttl} = {}) {
   const app = express();
   // Public demo never opens the supplied database: only synthetic in-memory records.
   const store = openStore(demoMode ? ':memory:' : database);
+  const pool = demoMode && sandboxOrigin && !session
+    ? require('./sandbox').sandboxes(()=>createApp({demoMode:true, session:true, sandboxOrigin, demoPhotos}),sandboxOrigin,ttl)
+    : null;
+  if (pool) app.use(pool.route);
+  if (session) store.limitDemo();
   if (demoMode) {
+    let index = 0;
     for (const memory of [
       {title:'The first working prototype',happenedOn:'2026-09-12',category:'Creative',notes:'A tiny idea became something I could use. Synthetic demo entry.'},
       {title:'A weekend by the water',happenedOn:'2026-08-03',category:'Travel',notes:'A slow afternoon, a notebook, and a new perspective. Synthetic demo entry.'},
       {title:'Learning something difficult',happenedOn:'2026-06-18',category:'Milestone',notes:'Small steps added up. Synthetic demo entry.'},
-    ]) store.create(memory, demoPhotos.shift() || []);
+    ]) store.create(memory, demoPhotos[index++] || []);
   }
   app.disable('x-powered-by');
   app.use((req,res,next) => {
@@ -34,9 +40,9 @@ function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = 
     if (req.path.startsWith('/api')) res.set('Cache-Control','no-store');
     if (!demoMode && !['127.0.0.1','localhost'].includes(req.hostname)) return res.status(403).json({error:'Local host required.'});
     if (['POST','PUT','DELETE','PATCH'].includes(req.method)) {
-      if (demoMode) return res.status(403).json({error:'This public demo is read-only. Run locally to add your own memories.'});
+      if (demoMode && !session) return res.status(403).json({error:'This public demo is read-only. Run locally to add your own memories.'});
       const origin = req.get('Origin');
-      if (origin && origin !== `${req.protocol}://${req.get('Host')}`) return res.status(403).json({error:'Cross-origin writes are not allowed.'});
+      if (!session && origin && origin !== `${req.protocol}://${req.get('Host')}`) return res.status(403).json({error:'Cross-origin writes are not allowed.'});
       const photoWrite = ['POST','PUT'].includes(req.method) && /^\/api\/memories(?:\/\d+)?$/.test(req.path) && req.is('multipart/form-data');
       if (!req.is('application/json') && !photoWrite) return res.status(415).json({error:'Use JSON or a photo upload form.'});
     }
@@ -44,7 +50,7 @@ function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = 
   });
   app.use(express.json({limit:'16kb',strict:true}));
   app.get('/health',(_req,res)=>res.json({ok:true}));
-  app.get('/api/config',(_req,res)=>res.json({demoMode,categories,maxPhotos,maxUploadBytes}));
+  app.get('/api/config',(_req,res)=>res.json({demoMode:demoMode && !session,interactive:!!pool || session,version:_req.sessionVersion,remainingMs:session ? _req.expires-Date.now() : undefined,categories,maxPhotos,maxUploadBytes}));
   app.get(['/api/photos/:photoId','/api/photos/:photoId/thumbnail'],(req,res)=>{
     if (!/^[1-9]\d*$/.test(req.params.photoId) || !Number.isSafeInteger(+req.params.photoId)) return res.status(400).json({error:'Invalid photo ID.'});
     const photo=store.photo(+req.params.photoId,req.path.endsWith('/thumbnail'));
@@ -71,7 +77,8 @@ function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = 
     try {
       const error=validate(req.body); if(error) return res.status(400).json({error});
       validatePhotoSelection(req.body,null,req.files);
-      const photos=await preparePhotos(req.files);
+      const photos=await preparePhotos(req.files,session);
+      if(session && store.list({limit:1}).total >= 25) return res.status(413).json({error:'Limit of 25 moments. Delete a moment or reset.'});
       const memory=store.create({...req.body,title:req.body.title.trim()},photos);
       res.location('/api/memories/'+memory.id).status(201).json(memory);
     } catch(error) {next(error);}
@@ -95,7 +102,7 @@ function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = 
     if(!current) return conflict(req,res);
     if(current.version!==req.body.version) return conflict(req,res);
     validatePhotoSelection(req.body,current,req.files);
-    const photos=await preparePhotos(req.files);
+    const photos=await preparePhotos(req.files,session);
     const item=store.update(req.memoryId,req.body.version,{...req.body,title:req.body.title.trim()},req.body.keepPhotoIds??null,photos);
     if(item) return res.json(item); conflict(req,res);
     } catch(error) {next(error);}
@@ -109,12 +116,14 @@ function createApp({database = ':memory:', demoMode = false, demoPhotos = []} = 
   app.use(express.static(path.join(__dirname,'../public')));
   app.use((_req,res)=>res.status(404).json({error:'Not found.'}));
   app.use((error,_req,res,_next)=>{
+    if(session && error.errcode===13) return res.status(413).json({error:'Session full (5 MiB). Delete photos or reset.'});
     if(error.name==='MulterError') return res.status(413).json({error:'Choose up to 8 photos totaling 10 MB or less, with one set of moment details.'});
     if(error.status && [400,413,415].includes(error.status)) return res.status(error.status).json({error:error.message});
     const status=error.type==='entity.too.large'?413:error.type==='entity.parse.failed'?400:500;
     if(status===500) console.error(error);
     res.status(status).json({error:status===413?'Request too large.':status===400?'Invalid JSON.':'Unexpected server error.'});
   });
-  return {app,close:()=>store.close()};
+  return {app,close:()=>{pool?.close();store.close();}};
 }
 module.exports={createApp,validDate};
+

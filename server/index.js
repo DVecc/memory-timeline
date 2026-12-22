@@ -5,7 +5,7 @@ const database = process.env.DATABASE_PATH || path.join(__dirname, '../data/memo
 fs.mkdirSync(path.dirname(database), { recursive: true });
 const host = process.env.HOST || '127.0.0.1';
 if (!['127.0.0.1','localhost'].includes(host) && process.env.DEMO_MODE !== '1') {
-  throw new Error('Public bindings require DEMO_MODE=1 (read-only synthetic demo).');
+  throw new Error('Public bindings require DEMO_MODE=1 (synthetic demo).');
 }
 async function landscapes() {
   const sharp = require('sharp');
@@ -36,7 +36,8 @@ async function landscapes() {
 
 async function start() {
   const demoPhotos = process.env.DEMO_MODE === '1' ? await landscapes() : [];
-  const { app, close } = createApp({ database, demoPhotos, demoMode: process.env.DEMO_MODE === '1' });
+  const sandboxOrigin = process.env.RENDER_EXTERNAL_URL;
+  const { app, close } = createApp({ database, demoPhotos, sandboxOrigin, demoMode: process.env.DEMO_MODE === '1' });
   const server = app.listen(Number(process.env.PORT || 4000), host, () => {
     console.log(`Memory Timeline: http://${host}:${server.address().port}`);
   });

@@ -6,7 +6,10 @@ const pageSize=10;
 const dateLabel=value=>new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));
 const initial=new URLSearchParams(location.search);
 $('#search').value=(initial.get('q')||'').slice(0,100);$('#category-filter').value=initial.get('category')||'';
-async function api(url,options={}){const r=await fetch(url,options),body=r.status===204?null:await r.json();if(!r.ok)throw new Error(body?.error||'The request failed.');return body;}
+let sessionVersion;
+async function api(url,options={}){
+ if(options.method && sessionVersion) options.headers={...options.headers,'X-Timeline':'demo','X-Session-Version':sessionVersion};
+ const r=await fetch(url,options),body=r.status===204?null:await r.json();if(!r.ok)throw new Error(body?.error||'The request failed.');return body;}
 function json(method,body){return {method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};}
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function releasePreviews(){selectedFiles.forEach(item=>URL.revokeObjectURL(item.url));selectedFiles=[];}
@@ -59,7 +62,7 @@ async function load(){
   if(!result.items.length){const empty=node('div',undefined,'empty photo-empty');if(query.get('q')||query.get('category'))empty.append(node('h3','No moments found'),node('p','Try another search or chapter.'));
    else{empty.append(node('span','▧','empty-photo-icon'),node('h3','Start with a photo.'),node('p','The people, places and little things you want to remember.'));
     if(!demoMode){const button=node('button','Add your first photos','primary');button.onclick=()=>openEditor();empty.append(button);}}$('#timeline').append(empty);}
-  $('#notice').textContent=demoMode?'A read-only collection of fictional moments.':`${total} ${total===1?'moment':'moments'} · newest first`;
+  $('#notice').textContent=demoMode && !sessionVersion?'A read-only collection of fictional moments.':`${total} ${total===1?'moment':'moments'} · newest first`;
   $('#page-info').textContent=total?`${page*pageSize+1}–${Math.min((page+1)*pageSize,total)} of ${total} moments`:'';$('.pagination').hidden=total<=pageSize;
   $('#previous').disabled=page===0;$('#next').disabled=(page+1)*pageSize>=total;
  }catch(error){if(number===requestNumber)$('#notice').textContent=error.message;}finally{if(number===requestNumber)$('#timeline').setAttribute('aria-busy','false');}
@@ -87,5 +90,28 @@ $('#cancel-delete').onclick=()=>deletion.close();$('#confirm-delete').onclick=as
  try{await api('/api/memories/'+deleting.id,json('DELETE',{version:deleting.version}));deletion.close();await load();}catch(error){$('#delete-error').textContent=error.message;await load();}finally{$('#confirm-delete').disabled=false;}
 };
 (async()=>{try{const config=await api('/api/config');demoMode=config.demoMode;maxPhotos=config.maxPhotos;maxUploadBytes=config.maxUploadBytes;
- if(demoMode){$('#mode').textContent='Read-only demo';$('#new-memory').hidden=true;$('#storage-note').textContent='These are fictional sample entries. Run locally to add your own photos.';}await load();
+ if(demoMode){$('#mode').textContent='Read-only demo';$('#new-memory').hidden=true;$('#storage-note').textContent='These are fictional sample entries. Run locally to add your own photos.';}
+ if(config.interactive){
+   const active=!!config.version;
+   sessionVersion=config.version || 'preview';
+   $('#mode').textContent=active?'Temporary session':'Interactive demo';
+   const hint=$('.collection-hint');
+   hint.textContent=active?'Uploads go to the demo server. Use sample photos only. Changes disappear after 15 minutes or a server restart.':'Try uploading, editing and deleting in a temporary copy. Other visitors keep their own timeline.';
+   $('#storage-note').textContent='Shared by tabs in this browser. Up to 25 moments and 5 MiB of stored data. No backups.';
+   $('.upload-hint').textContent='Up to 8 JPG, PNG or WebP photos · 16 MP each · 10 MB per upload · 5 MiB stored per session';
+   const button=node('button',active?'Reset demo':'Try editing',active?'':'primary');
+   button.type='button';
+   if(active){
+     hint.append(' ',button);
+     setTimeout(()=>location.reload(),Math.max(1000,config.remainingMs+500));
+   }else $('#new-memory').replaceWith(button);
+   button.onclick=async()=>{
+     if(active && !confirm('Discard changes in this browser and restore the samples?'))return;
+     button.disabled=true;
+     try{await api('/api/session',json(active?'DELETE':'POST',{}));location.reload();}
+     catch(error){button.disabled=false;$('#notice').textContent=error.message;}
+   };
+ }
+ await load();
 }catch(error){$('#notice').textContent='Could not connect: '+error.message;$('#timeline').setAttribute('aria-busy','false');}})();
+

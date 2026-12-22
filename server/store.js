@@ -35,9 +35,10 @@ function openStore(database) {
   function transaction(work) {
     db.exec('BEGIN IMMEDIATE');
     try { const result = work(); db.exec('COMMIT'); return result; }
-    catch(error) { db.exec('ROLLBACK'); throw error; }
+    catch(error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
   }
   return {
+    limitDemo() { db.exec("PRAGMA max_page_count=1280"); },
     list({q = '', category = '', limit = 50, offset = 0} = {}) {
       const where = `WHERE instr(lower(title || ' ' || notes), lower(?)) > 0 AND (? = '' OR category = ?)`;
       const params = [q, category, category];
@@ -79,3 +80,4 @@ function openStore(database) {
   };
 }
 module.exports = { openStore };
+
