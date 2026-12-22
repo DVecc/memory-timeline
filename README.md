@@ -1,12 +1,12 @@
 # Memory Timeline
 
-A local-first photo journal built with **Node.js 24, Express, SQLite and Sharp**. Add photos to dated moments, then browse, search and filter a timeline without sending your library to a server you don't control.
+A local-first photo journal built with **Node.js 24, Express, SQLite and Sharp**. The Express REST API supports search and pagination, saves edits and photos in one SQLite transaction, and rejects stale updates.
 
 ![Memory Timeline showing a photo gallery with synthetic landscape illustrations and timeline filters](docs/photo-timeline-preview.webp)
 
 *Screenshot of the running app with fictional entries and synthetic images. No personal data is included.*
 
-[Run the sample demo](#run-the-sample-demo) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Verification](docs/verification.md)
+[Developer profile](https://github.com/DVecc) · [Run locally](#run-the-sample-demo) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Verification](docs/verification.md)
 
 ## What this project demonstrates
 
@@ -31,7 +31,7 @@ Start with fictional sample entries:
 - **macOS/Linux:** `DEMO_MODE=1 npm start`
 - **Windows PowerShell:** `$env:DEMO_MODE = '1'; npm start`
 
-Open <http://127.0.0.1:4000>. Browse the seeded moments or try **Search**. Demo mode does not save changes. The screenshot above uses a separate photo fixture; the built-in demo seeds sample text entries.
+Open <http://127.0.0.1:4000>. Browse the seeded moments or try **Search**. Demo mode does not save changes. The demo generates three fictional landscapes at startup. The screenshot shows a separate sample gallery.
 
 ## Try adding photos locally
 
@@ -59,4 +59,4 @@ Run `npm test` from `server/`. See the [verification notes](docs/verification.md
 
 ## Scope
 
-An AI-assisted learning project, not a production photo backup service. It does not provide accounts, sharing, cloud sync or original-resolution archival storage. A [Dockerfile](Dockerfile) is included for running the read-only demo; there is no hosted demo linked here.
+An AI-assisted learning project, not a production photo backup service. It does not provide accounts, sharing, cloud sync or original-resolution archival storage. Run the read-only demo locally with Node.js or [Docker](Dockerfile). There is currently no public instance.
