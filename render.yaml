@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: dvecc-memory-timeline
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/config
+    envVars:
+      - key: DEMO_MODE
+        value: "1"
